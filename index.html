@@ -85,7 +85,10 @@ $('s1').onsubmit=e=>{e.preventDefault();
  const m=nome.split(' ').length<2?'Digite seu nome completo.':(d.length<10||d.length>13)?'Digite um telefone válido com DDD.':!$('foto').checked?'Para se inscrever é preciso autorizar as fotos.':'';
  $('err').textContent=m;if(m)return;
  st={step:2,nome,tel,foto:true};save();show(true)};
-$('pago').onclick=()=>{st.step=3;save();show(true)};
+const PLANILHA='https://script.google.com/macros/s/AKfycbysNCbDMJGFohORIk_ktOdikhtfw7ZtbPawcd938nNVzeb8hCB09-b0s3X9z51iQJ0M/exec';
+$('pago').onclick=()=>{const id=st.nome+'|'+st.tel;
+ if(st.enviado!==id){st.enviado=id;fetch(PLANILHA,{method:'POST',mode:'no-cors',keepalive:true,body:new URLSearchParams({nome:st.nome,tel:st.tel,foto:'Sim'})}).catch(()=>{delete st.enviado;save()})}
+ st.step=3;save();show(true)};
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st=b.dataset.go==='new'?{step:1}:{...st,step:+b.dataset.go};save();show(true)});
 document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const t=b.textContent;
  try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent='Copiado ✓'}catch(e){b.textContent='Não copiou. Segure na chave acima'}
